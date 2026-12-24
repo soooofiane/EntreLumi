@@ -5,8 +5,9 @@
     @if (!sent()) {
       <p>{{ signup ? 'Sign up' : 'Log in' }} with an email code. No password needed.</p>
       <form #emailForm="ngForm" (ngSubmit)="emailForm.valid && sendCode()">
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"
+        <label for="email">University email address</label>
+        <p id="email-help">Only @univ-lyon2.fr email addresses are accepted.</p>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@univ-lyon2.fr" aria-describedby="email-help"
           [(ngModel)]="email" required email [disabled]="busy()" />
         <button type="submit" [disabled]="busy() || emailForm.invalid">{{ busy() ? 'Sending…' : 'Send verification code' }}</button>
       </form>

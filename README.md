@@ -40,6 +40,10 @@ this.listings.set(data)
 
 ## Login and profile
 
+The Angular auth service rejects addresses outside `@univ-lyon2.fr` before requesting or verifying OTPs and returns no current user for non-university accounts. Invalid-domain calls to `signIn` and `verifyCode` reject with an Error; display its message. This frontend check does not replace server-side enforcement.
+
+In Supabase Authentication > Hooks, enable the **Before User Created** Postgres hook using `public.hook_lyon2_email`. The function already exists and has been tested with accepted and rejected domains; its activation must be verified in the dashboard. The hook only restricts new accounts. Existing non-university accounts must be reviewed separately; they have not been deleted or disabled by this change.
+
 | Method | What it does |
 |---|---|
 | `signIn(email)` | Emails a 6-digit code. Only `@univ-lyon2.fr` can sign up |

@@ -7,7 +7,7 @@ import { ProfileService } from './supabase/profile.service';
 
 describe('SupabaseService', () => {
   const client = {
-    auth: { signInWithOtp: vi.fn(), getUser: vi.fn() },
+    auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn(), getUser: vi.fn() },
     from: vi.fn(),
   };
 
@@ -26,13 +26,13 @@ describe('SupabaseService', () => {
     const response = { data: {}, error: null };
     client.auth.signInWithOtp.mockResolvedValue(response);
     const service = TestBed.inject(SupabaseService);
-    expect(await service.signIn('student@example.com', true)).toBe(response);
+    expect(await service.signIn(' Student@UNIV-LYON2.FR ', true)).toBe(response);
     expect(client.auth.signInWithOtp).toHaveBeenLastCalledWith({
-      email: 'student@example.com', options: { shouldCreateUser: true },
+      email: 'student@univ-lyon2.fr', options: { shouldCreateUser: true },
     });
-    await TestBed.inject(AuthService).signIn('student@example.com');
+    await TestBed.inject(AuthService).signIn('student@univ-lyon2.fr');
     expect(client.auth.signInWithOtp).toHaveBeenLastCalledWith({
-      email: 'student@example.com', options: { shouldCreateUser: false },
+      email: 'student@univ-lyon2.fr', options: { shouldCreateUser: false },
     });
   });
 
@@ -52,5 +52,25 @@ describe('SupabaseService', () => {
   it('keeps current-user error handling intact', async () => {
     client.auth.getUser.mockResolvedValue({ data: { user: null }, error: { message: 'Expired' } });
     expect(await TestBed.inject(SupabaseService).getUser()).toBeNull();
+  });
+
+  it.each(['student@gmail.com', 'student@univ-lyon2.fr.example.com', 'student@sub.univ-lyon2.fr', 'student@@univ-lyon2.fr', ''])('rejects %s before sending or verifying an OTP', async (email) => {
+    const service = TestBed.inject(AuthService);
+    await expect(service.signIn(email, true)).rejects.toThrow('@univ-lyon2.fr');
+    await expect(service.signIn(email, false)).rejects.toThrow('@univ-lyon2.fr');
+    await expect(service.verifyCode(email, '123456')).rejects.toThrow('@univ-lyon2.fr');
+    expect(client.auth.signInWithOtp).not.toHaveBeenCalled();
+    expect(client.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it('does not expose existing non-university sessions to protected pages', async () => {
+    client.auth.getUser.mockResolvedValue({ data: { user: { email: 'student@gmail.com' } }, error: null });
+    expect(await TestBed.inject(AuthService).getUser()).toBeNull();
+  });
+
+  it('returns university users', async () => {
+    const user = { id: 'student-id', email: 'student@univ-lyon2.fr' };
+    client.auth.getUser.mockResolvedValue({ data: { user }, error: null });
+    expect(await TestBed.inject(AuthService).getUser()).toBe(user);
   });
 });
