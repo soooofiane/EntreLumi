@@ -1,0 +1,32 @@
+<main class="page">
+  <section class="card">
+    <a class="brand" routerLink="/">EntreLumi</a>
+    <h1>{{ sent() ? 'Check your email' : signup ? 'Create your account' : 'Welcome back' }}</h1>
+    @if (!sent()) {
+      <p>{{ signup ? 'Sign up' : 'Log in' }} with an email code. No password needed.</p>
+      <form #emailForm="ngForm" (ngSubmit)="emailForm.valid && sendCode()">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"
+          [(ngModel)]="email" required email [disabled]="busy()" />
+        <button type="submit" [disabled]="busy() || emailForm.invalid">{{ busy() ? 'Sending…' : 'Send verification code' }}</button>
+      </form>
+    } @else {
+      <p>Enter the code sent to <strong>{{ email }}</strong>.</p>
+      <form #codeForm="ngForm" (ngSubmit)="codeForm.valid && verifyCode()">
+        <label for="code">Verification code</label>
+        <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+          pattern="[0-9]+" [(ngModel)]="code" required [disabled]="busy()" />
+        <button type="submit" [disabled]="busy() || codeForm.invalid">{{ busy() ? 'Please wait…' : 'Verify and continue' }}</button>
+      </form>
+      <div class="actions">
+        <button class="secondary" type="button" (click)="sendCode()" [disabled]="busy()">Resend code</button>
+        <button class="secondary" type="button" (click)="changeEmail()" [disabled]="busy()">Change email</button>
+      </div>
+    }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p role="status">{{ notice() }}</p> }
+    <p>{{ signup ? 'Already have an account?' : 'New to EntreLumi?' }}
+      <a [routerLink]="signup ? '/login' : '/signup'">{{ signup ? 'Log in' : 'Sign up' }}</a>
+    </p>
+  </section>
+</main>

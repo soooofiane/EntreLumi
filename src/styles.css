@@ -1,1 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+:root { font-family: system-ui, sans-serif; color: #23332d; background: #f3f6f0; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.card { width: 100%; max-width: 480px; padding: clamp(24px, 6vw, 48px); background: white; border: 1px solid #dfe7dd; border-radius: 24px; box-shadow: 0 16px 48px #23332d0a; }
+.brand { display: inline-block; color: #286044; font-weight: 750; text-decoration: none; margin: 0 0 24px; }
+h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; letter-spacing: -1px; margin: 0 0 16px; }
+p { line-height: 1.6; overflow-wrap: anywhere; }
+form { display: grid; gap: 12px; margin: 24px 0; }
+label { font-weight: 600; }
+input { width: 100%; padding: 14px; border: 1px solid #aebfb2; border-radius: 10px; font: inherit; }
+button, .button { display: inline-block; padding: 13px 20px; border: 1px solid transparent; border-radius: 10px; background: #286044; color: white; font: inherit; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+button:hover, .button:hover { background: #1d4832; }
+.secondary { background: white; color: #286044; border-color: #b6c8bc; }
+.secondary:hover { background: #edf4ee; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+a { color: #286044; }
+:focus-visible { outline: 3px solid #7bb98e; outline-offset: 3px; }
+.error { color: #a32121; }
+.badge { display: table; background: #e6f4e9; color: #286044; padding: 6px 12px; border-radius: 999px; font-size: 14px; }

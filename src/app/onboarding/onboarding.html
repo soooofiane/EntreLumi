@@ -1,0 +1,63 @@
+<main class="page">
+  <section class="card">
+    <a class="brand" routerLink="/">EntreLumi</a>
+    <h1>Make yourself at home</h1>
+    <p>Complete your student profile to join the community.</p>
+    @if (loading()) {
+      <p role="status">Loading your profile…</p>
+    } @else if (ready()) {
+      <form #profileForm="ngForm" (ngSubmit)="profileForm.valid && save()">
+        <fieldset [disabled]="saving()">
+          <label for="first-name">First name (optional)</label>
+          <input id="first-name" name="firstName" autocomplete="given-name" maxlength="50" [(ngModel)]="firstName" />
+          <label for="faculty">Faculty</label>
+          <select id="faculty" name="faculty" [(ngModel)]="facultyId" required>
+            <option [ngValue]="null" disabled>Select your faculty</option>
+            @for (faculty of faculties(); track faculty.id) { <option [ngValue]="faculty.id">{{ faculty.name }}</option> }
+          </select>
+          <label for="campus">Campus</label>
+          <select id="campus" name="campus" [(ngModel)]="campusId" required>
+            <option [ngValue]="null" disabled>Select your campus</option>
+            @for (campus of campuses(); track campus.id) { <option [ngValue]="campus.id">{{ campus.name }}</option> }
+          </select>
+          <label for="level">Study level</label>
+          <select id="level" name="level" [(ngModel)]="level" required>
+            <option value="" disabled>Select your level</option>
+            @for (option of levels; track option) { <option [value]="option">{{ option }}</option> }
+          </select>
+          <fieldset>
+            <legend>Your interests (optional)</legend>
+            @for (interest of interests; track interest) {
+              <label class="check"><input type="checkbox" [name]="interest" [ngModel]="selectedInterests.includes(interest)"
+                (ngModelChange)="toggleInterest(interest, $event)" />{{ interest }}</label>
+            }
+          </fieldset>
+          <div class="rules">
+            <fieldset>
+              <legend>Your sports (optional)</legend>
+              @for (sport of sports(); track sport.id) {
+                <label class="check"><input type="checkbox" [name]="'sport-' + sport.id"
+                  [ngModel]="selectedSports.includes(sport.id)" (ngModelChange)="toggleSport(sport.id, $event)" />{{ sport.name }}</label>
+              }
+            </fieldset>
+            <fieldset>
+              <legend>Notification preferences</legend>
+              <p>Save your preferences now. Notification delivery is not available yet.</p>
+              @for (option of notificationOptions; track option.key) {
+                <label class="check"><input type="checkbox" [name]="option.key" [(ngModel)]="notifications[option.key]" />{{ option.label }}</label>
+              }
+            </fieldset>
+          </div>
+          <div class="rules">
+            <h2>Community rules</h2>
+            <p>Respect other students. Do not post scams, harassment or misleading content.</p>
+          </div>
+          <label class="check"><input type="checkbox" name="consent" [(ngModel)]="consent" required />I accept these community rules.</label>
+          <button type="submit" [disabled]="saving() || profileForm.invalid || !consent">{{ saving() ? 'Saving…' : 'Complete my profile' }}</button>
+        </fieldset>
+      </form>
+    }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (!loading() && !ready()) { <button type="button" (click)="load()">Try again</button> }
+  </section>
+</main>
